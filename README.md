@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="web/public/brand/fold-wordmark-white.svg">
+  <img alt="Lessen" src="web/public/brand/fold-wordmark-black.svg" width="200">
+</picture>
+
 # Lessen Video
 
 Lessen is a small Mac app for those times when a video is too big to send. Drop it into the window and Lessen saves a smaller MP4 right next to the original. Everything happens on your Mac, and the original stays untouched.
@@ -48,7 +53,7 @@ If a video gives you trouble, [open an issue](https://github.com/nisargkavi/less
 
 The interface uses SwiftUI and AppKit, AVFoundation handles the video, and Metal draws the bubble. If you’re working on a pull request, run the tests above before sending it over.
 
-Signing and packaging are covered in the [release guide](docs/RELEASING.md). The [web app](web/) lives alongside the Mac project. Run `npm ci` and `npm run dev` from `web/` to develop it locally.
+Signing and packaging are covered in the [release guide](docs/RELEASING.md). The [web app](web/) lives alongside the Mac project. Run `npm ci` and `npm run dev` from `web/` to develop it locally. The supplied SVGs and PNG are in [Brand assets](web/public/brand/).
 
 ## License
 
