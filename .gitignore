@@ -18,3 +18,7 @@ xcuserdata/
 *.p8
 *.mobileprovision
 *.provisionprofile
+
+/web/node_modules/
+/web/dist/
+/web/.check/

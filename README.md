@@ -26,6 +26,8 @@ Lessen handles common formats like MOV, MP4, and M4V. The smaller copy is meant 
 
 ## Get Lessen
 
+[Use Lessen in your browser](https://nisargkavi.github.io/lessen/) to compress a video on your device. The web version needs a browser with compatible video encoding support. It exports MP4 when supported and can fall back to WebM.
+
 Lessen runs on macOS 15 or later. You can [build it from source](#build-from-source). Signed downloads will be listed on [GitHub Releases](https://github.com/nisargkavi/lessen/releases).
 
 ### Build from source
@@ -46,7 +48,7 @@ If a video gives you trouble, [open an issue](https://github.com/nisargkavi/less
 
 The interface uses SwiftUI and AppKit, AVFoundation handles the video, and Metal draws the bubble. If you’re working on a pull request, run the tests above before sending it over.
 
-Signing and packaging are covered in the [release guide](docs/RELEASING.md).
+Signing and packaging are covered in the [release guide](docs/RELEASING.md). The [web app](web/) lives alongside the Mac project. Run `npm ci` and `npm run dev` from `web/` to develop it locally.
 
 ## License
 

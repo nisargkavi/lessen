@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Make videos smaller in your browser. Lessen keeps your original and compresses the copy on your device.">
+  <meta name="theme-color" content="#f5f4fa">
+  <link rel="icon" type="image/svg+xml" href="./bubble.svg">
+  <link rel="canonical" href="https://nisargkavi.github.io/lessen/">
+  <title>Lessen Video — Compress a video</title>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="Lessen Video home">lessen<span>.</span><small>Video</small></a>
+    <nav class="header-actions" aria-label="About Lessen">
+      <a class="subtle-link" href="https://github.com/nisargkavi/lessen" aria-label="View source on GitHub">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.1.68-.21.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1.01.07 1.54 1.03 1.54 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.84-2.33 4.68-4.56 4.93.36.31.68.92.68 1.85v2.76c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+        <span>Source</span>
+      </a>
+      <button class="theme" type="button" aria-label="Dark mode" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.75"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.8 15.3A8.45 8.45 0 0 1 8.7 4.2a8.5 8.5 0 1 0 11.1 11.1ZM17.5 3v5m-2.5-2.5h5"/></svg>
+      </button>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="card" aria-labelledby="headline" id="drop-zone">
+      <div class="card-body">
+        <div class="stage">
+          <div class="bubble-fallback" aria-hidden="true"></div>
+          <canvas id="film" aria-hidden="true"></canvas>
+          <button class="bubble-control" type="button" aria-label="Choose a video"></button>
+        </div>
+        <div class="copy">
+          <h1 id="headline">Drop a video.</h1>
+          <p id="detail">Get a smaller copy you can share.</p>
+        </div>
+        <div id="idle">
+          <button class="primary" type="button" id="choose">Choose a video
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"/></svg>
+          </button>
+          <input type="file" id="file-input" accept="video/*,.mov,.mp4,.m4v,.webm,.mkv" hidden>
+          <div class="settings">
+            <label><span>Quality</span>
+              <select id="quality" aria-label="Quality">
+                <option value="balanced">Balanced</option>
+                <option value="small">Smallest</option>
+                <option value="sharp">Higher quality</option>
+              </select>
+            </label>
+            <label><span>Target size</span>
+              <select id="target" aria-label="Target size">
+                <option value="0">Auto</option>
+                <option value="5">5 MB</option>
+                <option value="10">10 MB</option>
+                <option value="25">25 MB</option>
+                <option value="50">50 MB</option>
+                <option value="100">100 MB</option>
+              </select>
+            </label>
+          </div>
+          <p id="error" role="alert" hidden></p>
+        </div>
+        <div id="working" hidden>
+          <progress id="progress" max="1" aria-label="Compression progress"></progress>
+          <p id="status" class="status" role="status"></p>
+          <button class="secondary" id="cancel" type="button">Cancel</button>
+        </div>
+        <div id="finished" hidden>
+          <dl class="metrics">
+            <div><dt>Original</dt><dd id="original-size"></dd></div>
+            <div><dt>Optimized</dt><dd id="output-size"></dd></div>
+            <div><dt>Smaller by</dt><dd id="savings"></dd></div>
+          </dl>
+          <div class="result-actions">
+            <a class="primary" id="download" download>Download
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/></svg>
+            </a>
+            <button class="secondary" id="preview" type="button">Preview</button>
+          </div>
+          <button class="text-button" id="reset" type="button">Choose another video</button>
+        </div>
+        <noscript><p class="status">Turn on JavaScript to compress a video in your browser.</p></noscript>
+      </div>
+      <div class="card-footer">
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg> Stays on this device</span>
+        <span>Original file kept</span>
+      </div>
+    </section>
+    <aside class="mac-note" aria-label="Lessen for macOS">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M2 20h20m-12-4v4m4-4v4"/></svg>
+      <p><strong>Lessen for Mac</strong><span>Batch compression and side-by-side comparison.</span></p>
+      <a href="https://github.com/nisargkavi/lessen/releases">Mac releases <span aria-hidden="true">↗</span></a>
+    </aside>
+  </main>
+  <footer class="site-footer">
+    <a href="https://github.com/nisargkavi">Nisarg Kavi</a>
+    <a href="./notices.html">Open-source notices</a>
+  </footer>
+  <dialog id="preview-dialog" aria-label="Optimized video preview">
+    <form method="dialog"><button class="text-button" aria-label="Close video preview">Close <span aria-hidden="true">×</span></button></form>
+    <video id="preview-video" controls playsinline></video>
+  </dialog>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
