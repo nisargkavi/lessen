@@ -26,9 +26,11 @@ Lessen handles common formats like MOV, MP4, and M4V. The smaller copy is meant 
 
 ## Get Lessen
 
-Lessen runs on macOS 15 or later. Signed downloads will be listed on [GitHub Releases](https://github.com/nisargkavi/lessen/releases). The screenshots and sample video are available here now.
+Lessen runs on macOS 15 or later. You can [build it from source](#build-from-source). Signed downloads will be listed on [GitHub Releases](https://github.com/nisargkavi/lessen/releases).
 
-Once the source is published, open `VideoOptimizer.xcodeproj` in Xcode 26 or later. Select the **Lessen Video** scheme and **My Mac**, then press **⌘R** to run or **⌘U** to test.
+### Build from source
+
+Open [VideoOptimizer.xcodeproj](VideoOptimizer.xcodeproj) in Xcode 26 or later. Select the **Lessen Video** scheme and **My Mac**, then press **⌘R** to run or **⌘U** to test.
 
 You can also use the Apple Command Line Tools with Swift 6.2 or later. From the project folder, run:
 
@@ -43,3 +45,9 @@ open "build/Lessen Video.app"
 If a video gives you trouble, [open an issue](https://github.com/nisargkavi/lessen/issues) with your macOS version, video format, and the settings you used. A short sample helps if you have one you can share publicly.
 
 The interface uses SwiftUI and AppKit, AVFoundation handles the video, and Metal draws the bubble. If you’re working on a pull request, run the tests above before sending it over.
+
+Signing and packaging are covered in the [release guide](docs/RELEASING.md).
+
+## License
+
+Lessen Video’s source code is available under the [MIT License](LICENSE).
