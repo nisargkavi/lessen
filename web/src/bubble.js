@@ -37,90 +37,93 @@ export function mountBubble(canvas) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   gl.useProgram(program)
   gl.bindVertexArray(gl.createVertexArray())
-  const canvasInfo = gl.getUniformLocation(program, 'canvasInfo')
-  const motionInfo = gl.getUniformLocation(program, 'motionInfo')
-  const effect = gl.getUniformLocation(program, 'effect')
-  const texture = gl.createTexture()
-  gl.bindTexture(gl.TEXTURE_2D, texture)
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255, 255, 255, 255]))
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-
+  const resolution = gl.getUniformLocation(program, 'resolution')
+  const time = gl.getUniformLocation(program, 'time')
+  const hover = gl.getUniformLocation(program, 'hover')
   const start = performance.now()
-  let previous = start
-  let burstStart = -Infinity
   let frame = 0
-  let aspect = 1
-  let lost = false
-  const values = [1.02, 0, 0, 0]
-  const targets = [...values]
-  stage.dataset.live = ''
+  let visible = true
+  let last = start
+  let x = 0, y = 0, targetX = 0, targetY = 0
+  let amount = 0, speed = 0, over = false
+
+  function leave() {
+    over = false
+    targetX = targetY = 0
+  }
+
+  function track(event) {
+    if (reduce.matches || event.pointerType === 'touch') return
+    const box = canvas.getBoundingClientRect()
+    // Use the resting circle for hit testing, with some slack on exit.
+    const radius = box.width * 0.402
+    const dx = (event.clientX - box.left - box.width / 2) / radius
+    const dy = (event.clientY - box.top - box.height * 0.445) / radius
+    if (Math.hypot(dx, dy) > (over ? 1.13 : 1.02)) return leave()
+    over = true
+    targetX = dx
+    targetY = dy
+  }
+
+  canvas.addEventListener('pointermove', track)
+  canvas.addEventListener('pointerleave', leave)
+  canvas.addEventListener('pointercancel', leave)
 
   function queue() {
-    if (!frame && !lost && !document.hidden) frame = requestAnimationFrame(render)
+    if (!frame && visible && !document.hidden) frame = requestAnimationFrame(render)
   }
 
   function render(now) {
     frame = 0
     const ratio = Math.min(devicePixelRatio || 1, 2)
-    const width = Math.max(1, Math.round(canvas.clientWidth * ratio))
-    const height = Math.max(1, Math.round(canvas.clientHeight * ratio))
+    const width = Math.round(canvas.clientWidth * ratio)
+    const height = Math.round(canvas.clientHeight * ratio)
+    if (!width || !height) return
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width
       canvas.height = height
     }
     gl.viewport(0, 0, width, height)
-    const dt = Math.min((now - previous) / 1000, 0.1)
-    previous = now
-    const weight = reduce.matches ? 1 : 1 - Math.exp(-9 * dt)
-    for (let i = 0; i < values.length; i++) values[i] += (targets[i] - values[i]) * weight
-    const elapsed = (now - burstStart) / 240
-    const burst = !reduce.matches && elapsed >= 0 && elapsed < 1 ? elapsed : 0
-    gl.uniform4f(canvasInfo, width, height, reduce.matches ? 0 : (now - start) / 1000, aspect)
-    gl.uniform4f(motionInfo, ...values)
-    gl.uniform2f(effect, burst, reduce.matches ? 0 : 1)
+    gl.uniform2f(resolution, width, height)
+    gl.uniform1f(time, reduce.matches ? 0 : (now - start) / 1300)
+    const dt = Math.min(0.033, (now - last) / 1000)
+    last = now
+    if (reduce.matches) {
+      leave()
+      x = y = amount = speed = 0
+    } else {
+      const follow = 1 - Math.exp(-12 * dt)
+      x += (targetX - x) * follow
+      y += (targetY - y) * follow
+      // An underdamped spring gives the film a small rebound on entry and exit.
+      speed += (240 * (Number(over) - amount) - 16 * speed) * dt
+      amount += speed * dt
+    }
+    gl.uniform3f(hover, x, y, amount)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
+    if (!stage.hasAttribute('data-live')) stage.dataset.live = ''
     if (!reduce.matches) queue()
   }
 
-  new ResizeObserver(queue).observe(canvas)
+  const viewport = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting
+    queue()
+  })
+  const resize = new ResizeObserver(queue)
+  viewport.observe(canvas)
+  resize.observe(canvas)
   reduce.addEventListener('change', queue)
   document.addEventListener('visibilitychange', queue)
   canvas.addEventListener('webglcontextlost', () => {
-    lost = true
     if (frame) cancelAnimationFrame(frame)
+    viewport.disconnect()
+    resize.disconnect()
+    canvas.removeEventListener('pointermove', track)
+    canvas.removeEventListener('pointerleave', leave)
+    canvas.removeEventListener('pointercancel', leave)
+    reduce.removeEventListener('change', queue)
+    document.removeEventListener('visibilitychange', queue)
     delete stage.dataset.live
-  })
+  }, { once: true })
   queue()
-
-  return {
-    target(over) { targets[1] = over ? 1 : 0; queue() },
-    progress(fraction) {
-      targets[0] = 1.02 - 0.24 * fraction
-      targets[2] = 0.71 - 0.46 * fraction
-      queue()
-    },
-    poster(bitmap) {
-      if (!lost) {
-        aspect = bitmap.width / bitmap.height
-        gl.bindTexture(gl.TEXTURE_2D, texture)
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bitmap)
-        targets[3] = 1
-        queue()
-      }
-      bitmap.close()
-    },
-    finish(fractionSaved) {
-      targets[0] = 1.02 - 0.33 * Math.sqrt(fractionSaved)
-      targets[2] = 0
-      queue()
-    },
-    reset(pop = false) {
-      targets.splice(0, 4, 1.02, 0, 0, 0)
-      if (pop) burstStart = performance.now()
-      queue()
-    },
-  }
 }

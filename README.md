@@ -5,7 +5,7 @@
 
 # Lessen Video
 
-Lessen is a small Mac app for those times when a video is too big to send. Drop it into the window and Lessen saves a smaller MP4 right next to the original. Everything happens on your Mac, and the original stays untouched.
+[Lessen](https://nisargkavi.github.io/lessen/) is a small Mac app for those times when a video is too big to send. Drop it into the window and Lessen saves a smaller MP4 right next to the original. Everything happens on your Mac, and the original stays untouched.
 
 <img src="docs/lessen-video.png" alt="Lessen Video in light mode, with its rainbow bubble and video drop area" width="560">
 
@@ -31,9 +31,9 @@ Lessen handles common formats like MOV, MP4, and M4V. The smaller copy is meant 
 
 ## Get Lessen
 
-[Use Lessen in your browser](https://nisargkavi.github.io/lessen/) to compress a video on your device. The web version needs a browser with compatible video encoding support. It exports MP4 when supported and can fall back to WebM.
+[Download Lessen Video 1.0.0 for Mac](https://github.com/nisargkavi/lessen/releases/download/v1.0.0/Lessen-Video-1.0.0-arm64.zip) for Apple silicon and macOS 15 or later. Unzip the file and move **Lessen Video** to Applications.
 
-Lessen runs on macOS 15 or later. You can [build it from source](#build-from-source). Signed downloads will be listed on [GitHub Releases](https://github.com/nisargkavi/lessen/releases).
+Apple hasn’t notarized this build. macOS may block it on first launch. See the [release notes](https://github.com/nisargkavi/lessen/releases/tag/v1.0.0) for details or [build it from source](#build-from-source).
 
 ### Build from source
 
@@ -53,7 +53,7 @@ If a video gives you trouble, [open an issue](https://github.com/nisargkavi/less
 
 The interface uses SwiftUI and AppKit, AVFoundation handles the video, and Metal draws the bubble. If you’re working on a pull request, run the tests above before sending it over.
 
-Signing and packaging are covered in the [release guide](docs/RELEASING.md). The [web app](web/) lives alongside the Mac project. Run `npm ci` and `npm run dev` from `web/` to develop it locally. The supplied SVGs and PNG are in [Brand assets](web/public/brand/).
+Signing and packaging are covered in the [release guide](docs/RELEASING.md). The [product website](web/) lives alongside the Mac project. Run `npm ci` and `npm run dev` from `web/` to develop it locally. The supplied SVGs and PNG are in [Brand assets](web/public/brand/).
 
 ## License
 
